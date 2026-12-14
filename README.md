@@ -1,0 +1,75 @@
+# DailyBasic
+
+Quản lý mục tiêu **năm → quý → tuần**, việc hằng ngày và thói quen. Dữ liệu được lưu trên máy và đồng bộ giữa các thiết bị qua Supabase.
+
+Bản đang chạy: https://anphuprox.github.io/dailybasic/
+
+## Cấu trúc thư mục
+
+```
+index.html              Khung HTML, nạp css/ và js/main.js
+css/
+  tokens.css            Biến màu: bảng màu chính, 8 màu việc/thói quen, chế độ tối
+  app.css               Toàn bộ giao diện
+js/
+  main.js               Điểm khởi động
+  config.js             Tự sinh (từ .env hoặc GitHub Secrets) – không commit
+  core/                 Nền tảng, không phụ thuộc giao diện
+    dates.js            Ngày, tuần ISO, quý, định dạng ngày
+    store.js            Dữ liệu, lưu localStorage, theo dõi thay đổi, gộp dữ liệu
+    ui-state.js         Tab đang xem và ngày đang xem
+    utils.js            uid, esc (chống chèn HTML)
+  domain/               Quy tắc nghiệp vụ
+    goals.js            Mục tiêu và cách tính tiến độ
+    tasks.js            Việc, ưu tiên, mục tiêu bằng số
+    habits.js           Thói quen, lịch lặp, chuỗi ngày
+    stats.js            Thống kê ngày cho lịch kiểu GitHub
+    colors.js           Gán màu cho việc/thói quen
+  ui/                   Giao diện
+    components.js       Thành phần nhỏ: thanh tiến độ, bộ đếm, lịch ô vuông…
+    sections.js         Khối lớn: danh sách mục tiêu, việc, thói quen
+    views.js            4 màn hình: Hôm nay, Tuần, Quý, Năm
+    actions.js          Xử lý thao tác người dùng
+    editor.js           Khung chỉnh sửa (nút ✎)
+  sync/
+    sync.js             Đồng bộ Supabase và đăng nhập
+supabase/
+  schema.sql            Tạo bảng và quy tắc bảo mật (chạy 1 lần trong SQL Editor)
+scripts/
+  gen-config.ps1        Tạo js/config.js từ .env
+  serve.ps1             Chạy app trên máy tại http://localhost:5500
+.github/workflows/
+  deploy.yml            Tự đưa lên GitHub Pages khi push lên main
+.env.example            Mẫu biến môi trường
+```
+
+Chiều phụ thuộc: `ui/` và `sync/` → `domain/` → `core/`. Thư mục dưới không import thư mục trên.
+
+## Chạy trên máy
+
+App dùng ES modules nên phải mở qua một server, không mở trực tiếp file `index.html`.
+
+```powershell
+copy .env.example .env      # rồi điền giá trị thật vào .env
+powershell -ExecutionPolicy Bypass -File scripts\gen-config.ps1
+powershell -ExecutionPolicy Bypass -File scripts\serve.ps1
+```
+
+Không có `.env` thì app vẫn chạy, chỉ lưu dữ liệu trên máy.
+
+## Đưa lên web
+
+Push lên nhánh `main` là GitHub Actions tự build và đưa lên GitHub Pages. Workflow tạo `js/config.js` từ hai repository secret:
+
+| Secret | Giá trị |
+|---|---|
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
+
+Chỉ `index.html`, `css/` và `js/` được đưa lên web. README, `scripts/`, `supabase/` và `.env` không bao giờ nằm trên trang.
+
+## Bảo mật
+
+- **Không có giá trị cấu hình nào nằm trong mã nguồn.** `.env` và `js/config.js` đã được `.gitignore` bỏ qua.
+- **Publishable key vẫn xem được trên trang web đang chạy**, vì trình duyệt cần nó để gọi Supabase. Mọi app web chạy hoàn toàn trên trình duyệt đều như vậy, và key này được Supabase thiết kế để công khai. Dữ liệu được bảo vệ bằng Row Level Security trong `supabase/schema.sql`: mỗi tài khoản chỉ đọc và ghi được dữ liệu của chính mình.
+- **Không bao giờ** đặt secret key (`sb_secret_…`) hoặc `service_role` key vào `.env`, secrets hay code. Script và workflow sẽ từ chối nếu phát hiện.

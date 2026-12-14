@@ -1,0 +1,16 @@
+# Biến môi trường thật (URL, key) – chỉ nằm trên máy, không đưa lên GitHub
+.env
+.env.*
+!.env.example
+
+# Sinh ra từ .env bởi scripts/gen-config.ps1 (trên máy) hoặc từ GitHub Secrets (khi deploy)
+js/config.js
+
+# Thư mục build của GitHub Actions
+_site/
+
+# File sao lưu dữ liệu cá nhân
+dailybasic-*.json
+
+# Tài liệu riêng
+skill ui.txt
