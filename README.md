@@ -68,6 +68,23 @@ Push lên nhánh `main` là GitHub Actions tự build và đưa lên GitHub Page
 
 Chỉ `index.html`, `css/` và `js/` được đưa lên web. README, `scripts/`, `supabase/` và `.env` không bao giờ nằm trên trang.
 
+## Tài khoản được phép đăng nhập
+
+App không có chức năng tạo tài khoản. Chỉ email nằm trong bảng `allowed_emails` mới dùng được đồng bộ. Database chặn mọi email khác bằng Row Level Security, kể cả khi họ có tài khoản.
+
+**Thêm một người dùng:**
+1. Supabase → **Authentication → Users → Add user → Create new user**: nhập email và mật khẩu, tick **Auto Confirm User**.
+2. Supabase → **SQL Editor**:
+   ```sql
+   insert into public.allowed_emails (email, note) values (lower('email@example.com'), 'ghi chú');
+   ```
+
+**Xoá quyền:** `delete from public.allowed_emails where email = lower('email@example.com');`. Nên xoá luôn người dùng đó trong Authentication → Users.
+
+**Bắt buộc:** tắt đăng ký trong **Authentication → Sign In / Providers → Email → Allow new users to sign up**.
+
+Danh sách email không được lưu trong repo này.
+
 ## Bảo mật
 
 - **Không có giá trị cấu hình nào nằm trong mã nguồn.** `.env` và `js/config.js` đã được `.gitignore` bỏ qua.

@@ -272,8 +272,6 @@ input[type=date]:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3p
 .sync.err i{background:var(--brick)}
 @keyframes pulse{50%{opacity:.25}}
 dialog p{margin:0;line-height:1.55}
-.note-ok{color:var(--pine);margin:0;font-size:14px}
-.note-ok:empty{display:none}
 input[type=email],input[type=password]{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px 12px;font-size:15px;width:100%}
 input[type=email]:focus,input[type=password]:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px var(--pine-soft)}
 @media (max-width:600px){.sync span{display:none}}

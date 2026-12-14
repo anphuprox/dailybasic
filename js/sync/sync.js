@@ -19,6 +19,7 @@ const DEVICE = localStorage.getItem('dailybasic.device') || (() => {
 
 let cfg = null, sb = null, user = null, channel = null;
 let syncTimer = null, syncing = false, pending = false, lastSync = null, syncErr = '';
+let deniedMsg = ''; // lý do lần đăng nhập gần nhất bị từ chối
 
 /* ---------- Trạng thái trên nút "Đồng bộ" ---------- */
 const STATUS = {
@@ -75,10 +76,30 @@ async function syncNow() {
   }
 }
 
-function onUser(u) {
-  user = u;
+/* ---------- Danh sách tài khoản được phép ---------- */
+const DENIED = 'Tài khoản này không có quyền dùng DailyBasic.';
+const NOT_SETUP = 'Chưa cấu hình danh sách tài khoản trên Supabase. Chạy lại supabase/schema.sql.';
+
+// Hỏi Supabase xem người đang đăng nhập có trong allowed_emails không.
+// Trả về '' nếu được phép, hoặc lý do bị từ chối.
+async function checkAllowed() {
+  const { data, error } = await sb.rpc('is_allowed');
+  if (error) { console.error('Kiểm tra quyền:', error); return NOT_SETUP; }
+  return data === true ? '' : DENIED;
+}
+
+async function onUser(u) {
   if (channel) { sb.removeChannel(channel); channel = null; }
-  if (!user) { setStatus('signedout'); return; }
+  user = null;
+  if (!u) { setStatus('signedout', deniedMsg); return; }
+  const why = await checkAllowed();
+  if (why) {
+    deniedMsg = why;
+    await sb.auth.signOut(); // onAuthStateChange sẽ gọi lại onUser(null)
+    return;
+  }
+  deniedMsg = '';
+  user = u;
   // Thiết bị khác vừa lưu → tải về ngay
   channel = sb.channel('user_state_' + user.id)
     .on('postgres_changes', { event: '*', schema: 'public', table: TABLE, filter: `user_id=eq.${user.id}` },
@@ -95,9 +116,9 @@ async function connect() {
   sb = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY);
   const { data: { session } } = await sb.auth.getSession();
   onUser(session?.user || null);
-  sb.auth.onAuthStateChange((_ev, session) => {
+  sb.auth.onAuthStateChange((ev, session) => {
     const u = session?.user || null;
-    if ((u && u.id) !== (user && user.id)) setTimeout(() => onUser(u), 0);
+    if (ev === 'SIGNED_OUT' || (u && u.id) !== (user && user.id)) setTimeout(() => onUser(u), 0);
   });
 }
 
@@ -107,9 +128,7 @@ const dlg = document.getElementById('syncDlg');
 function authMsg(e) {
   const m = (e?.message || '').toLowerCase();
   if (m.includes('invalid login')) return 'Email hoặc mật khẩu không đúng.';
-  if (m.includes('not confirmed')) return 'Email chưa được xác nhận. Mở thư từ Supabase, bấm link xác nhận rồi đăng nhập lại.';
-  if (m.includes('already registered')) return 'Email này đã có tài khoản. Bấm Đăng nhập.';
-  if (m.includes('password')) return 'Mật khẩu cần ít nhất 6 ký tự.';
+  if (m.includes('not confirmed')) return 'Tài khoản chưa được xác nhận. Kiểm tra lại tài khoản trong Supabase.';
   if (m.includes('rate limit')) return 'Thử quá nhiều lần. Đợi vài phút rồi thử lại.';
   return e?.message || 'Không thực hiện được. Thử lại sau.';
 }
@@ -124,12 +143,12 @@ function openDialog() {
   } else if (!sb) {
     body = `<h2>Chưa kết nối được</h2><p>Không tải được thư viện đồng bộ. Kiểm tra kết nối mạng, app sẽ tự thử lại khi có mạng.</p>${closeBtn}`;
   } else if (!user) {
-    body = `<h2>Đồng bộ giữa các thiết bị</h2>
-      <p class="muted">Đăng nhập cùng một tài khoản trên mọi thiết bị để dùng chung dữ liệu. Dữ liệu đang có trên máy này sẽ được gộp vào tài khoản.</p>
-      ${field('Email', `<input type="email" name="email" autocomplete="email" required>`)}
-      ${field('Mật khẩu', `<input type="password" name="password" autocomplete="current-password" minlength="6" required>`)}
-      <p class="err"></p><p class="note-ok"></p>
-      <div class="dlg-actions"><button class="btn" value="cancel">Huỷ</button><button class="btn" value="signup">Tạo tài khoản</button><button class="btn primary" value="signin">Đăng nhập</button></div>`;
+    body = `<h2>Đăng nhập</h2>
+      <p class="muted">Chỉ tài khoản đã được cấp quyền mới đăng nhập được. Dữ liệu đang có trên máy này sẽ được gộp vào tài khoản.</p>
+      ${field('Email', `<input type="email" name="email" autocomplete="username" required>`)}
+      ${field('Mật khẩu', `<input type="password" name="password" autocomplete="current-password" required>`)}
+      <p class="err">${esc(deniedMsg)}</p>
+      <div class="dlg-actions"><button class="btn" value="cancel">Huỷ</button><button class="btn primary" value="signin">Đăng nhập</button></div>`;
   } else {
     body = `<h2>Đồng bộ</h2>
       <p>Đang đăng nhập bằng <b>${esc(user.email)}</b>.</p>
@@ -144,20 +163,20 @@ async function onDialogSubmit(e) {
   const v = e.submitter?.value;
   if (!v || v === 'cancel') return;
   e.preventDefault();
-  const f = e.target, errEl = f.querySelector('.err'), okEl = f.querySelector('.note-ok');
+  const f = e.target, errEl = f.querySelector('.err');
 
-  if (v === 'signin' || v === 'signup') {
+  if (v === 'signin') {
     const email = f.elements.email.value.trim(), password = f.elements.password.value;
-    errEl.textContent = ''; okEl.textContent = '';
-    if (!email || password.length < 6) { errEl.textContent = 'Nhập email và mật khẩu (ít nhất 6 ký tự).'; return; }
+    errEl.textContent = '';
+    if (!email || !password) { errEl.textContent = 'Nhập email và mật khẩu.'; return; }
     e.submitter.disabled = true;
-    const { data, error } = v === 'signin'
-      ? await sb.auth.signInWithPassword({ email, password })
-      : await sb.auth.signUp({ email, password });
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    // Đăng nhập đúng mật khẩu vẫn phải có trong danh sách được phép
+    const why = error ? authMsg(error) : await checkAllowed();
     e.submitter.disabled = false;
-    if (error) { errEl.textContent = authMsg(error); return; }
-    if (v === 'signup' && !data.session) {
-      okEl.textContent = 'Đã tạo tài khoản. Mở thư xác nhận Supabase gửi tới email của bạn, bấm link trong thư, rồi quay lại bấm Đăng nhập.';
+    if (why) {
+      if (!error) await sb.auth.signOut();
+      errEl.textContent = why;
       return;
     }
     dlg.close();
