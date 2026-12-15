@@ -13,6 +13,20 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
+<div class="gate" id="gate" data-state="checking">
+  <div class="leaf" id="gateLeaf" aria-hidden="true"></div>
+  <div class="gate-body">
+    <h1>DailyBasic</h1>
+    <p class="gate-wait" role="status">Đang kiểm tra đăng nhập…</p>
+    <form id="loginForm" novalidate>
+      <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Mật khẩu</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn primary">Đăng nhập</button>
+    </form>
+    <p class="err" id="loginErr" role="alert"></p>
+  </div>
+</div>
+<div id="shell" hidden>
 <header>
   <div class="bar">
     <div class="brand">DailyBasic</div>
@@ -23,7 +37,7 @@
       <button data-view="year">Năm</button>
     </nav>
     <div class="tools">
-      <button class="btn ghost sync" id="syncBtn"><i></i><span>Đồng bộ</span></button>
+      <button class="btn ghost sync" id="syncBtn"><i></i><span></span></button>
       <button class="btn ghost" id="themeBtn"></button>
       <button class="btn ghost" id="exportBtn" title="Tải toàn bộ dữ liệu về máy dưới dạng file JSON">Sao lưu</button>
       <label class="btn ghost" title="Khôi phục dữ liệu từ file sao lưu">Khôi phục<input type="file" id="importFile" accept="application/json" hidden></label>
@@ -70,6 +84,7 @@
 </div>
 <dialog id="editDlg"></dialog>
 <dialog id="syncDlg"></dialog>
+</div>
 <noscript><p style="padding:20px">DailyBasic cần bật JavaScript để chạy.</p></noscript>
 </body>
 </html>

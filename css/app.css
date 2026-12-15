@@ -277,6 +277,22 @@ input[type=email]:focus,input[type=password]:focus{outline:none;border-color:var
 @media (max-width:600px){.sync span{display:none}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Trang đăng nhập */
+.gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:56px;padding:32px 24px;flex-wrap:wrap;align-content:center}
+.gate .leaf{width:210px}
+.gate .leaf-top{font-size:15px;padding:10px 4px 9px}
+.gate .leaf-num{font-size:124px;padding:18px 0 4px}
+.gate .leaf-dow{font-size:17px;padding-bottom:18px}
+.gate-body{width:min(330px,100%);min-height:270px}
+.gate h1{margin:0 0 20px;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--pine)}
+.gate form{display:grid;gap:14px}
+.gate form .btn{padding:11px 14px;font-size:15px}
+.gate .btn:disabled{opacity:.7;cursor:default}
+.gate .err{margin-top:14px}
+.gate-wait{margin:0;color:var(--muted)}
+.gate:not([data-state=checking]) .gate-wait,.gate:not([data-state=form]) form{display:none}
+@media (max-width:640px){.gate{gap:30px}.gate .leaf{width:150px}.gate .leaf-num{font-size:86px;padding:12px 0 2px}.gate-body{min-height:250px}.gate h1{text-align:center}}
+
 /* Thanh Pomodoro & Nhạc ở góc dưới */
 .dock{position:fixed;right:20px;bottom:18px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .dock>*{pointer-events:auto}
