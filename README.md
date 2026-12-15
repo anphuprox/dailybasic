@@ -1,6 +1,6 @@
 # DailyBasic
 
-Quản lý mục tiêu **năm → quý → tuần**, việc hằng ngày và thói quen. Dữ liệu được lưu trên máy và đồng bộ giữa các thiết bị qua Supabase.
+Quản lý mục tiêu **năm → quý → tuần**, việc hằng ngày và thói quen, kèm Pomodoro, nghe nhạc theo playlist và chế độ sáng/tối. Dữ liệu được lưu trên máy và đồng bộ giữa các thiết bị qua Supabase.
 
 Bản đang chạy: https://anphuprox.github.io/dailybasic/
 
@@ -9,10 +9,11 @@ Bản đang chạy: https://anphuprox.github.io/dailybasic/
 ```
 index.html              Khung HTML, nạp css/ và js/main.js
 css/
-  tokens.css            Biến màu: bảng màu chính, 8 màu việc/thói quen, chế độ tối
+  tokens.css            Biến màu: bảng màu chính, 8 màu việc/thói quen, sáng và tối
   app.css               Toàn bộ giao diện
 js/
   main.js               Điểm khởi động
+  theme.js              Chế độ sáng/tối (nạp sớm trong <head> để không nháy màu)
   config.js             Tự sinh (từ .env hoặc GitHub Secrets) – không commit
   core/                 Nền tảng, không phụ thuộc giao diện
     dates.js            Ngày, tuần ISO, quý, định dạng ngày
@@ -25,12 +26,17 @@ js/
     habits.js           Thói quen, lịch lặp, chuỗi ngày
     stats.js            Thống kê ngày cho lịch kiểu GitHub
     colors.js           Gán màu cho việc/thói quen
+    focus.js            Phiên Pomodoro đã xong và cài đặt thời lượng
+    playlist.js         Đổi link YouTube/Spotify/SoundCloud thành trình phát nhúng
   ui/                   Giao diện
     components.js       Thành phần nhỏ: thanh tiến độ, bộ đếm, lịch ô vuông…
     sections.js         Khối lớn: danh sách mục tiêu, việc, thói quen
     views.js            4 màn hình: Hôm nay, Tuần, Quý, Năm
     actions.js          Xử lý thao tác người dùng
     editor.js           Khung chỉnh sửa (nút ✎)
+    dock.js             Thanh góc dưới, mở/đóng khung Pomodoro và Nhạc
+    pomodoro.js         Đồng hồ Pomodoro
+    music.js            Khung phát nhạc
   sync/
     sync.js             Đồng bộ Supabase và đăng nhập
 supabase/

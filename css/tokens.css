@@ -1,5 +1,6 @@
-/* Màu, bảng màu việc/thói quen và màu lịch tiến độ. Chế độ tối tự đổi theo hệ thống. */
+/* Màu, bảng màu việc/thói quen và màu lịch tiến độ. js/theme.js đặt data-theme="light|dark" trên <html>. */
 :root{
+  color-scheme:light;
   --paper:#EEF2F0; --surface:#FBFCFB; --ink:#1F2D2A; --muted:#66756F;
   --line:#D9E1DD; --line-strong:#B7C4BE;
   --pine:#2F6B5A; --pine-soft:#E0ECE7; --on-pine:#fff;
@@ -8,7 +9,8 @@
   --dot:rgba(31,45,42,.09);
   --c0:#2F6B5A; --c1:#2E6DA4; --c2:#C0573A; --c3:#7A52A6; --c4:#C98A12; --c5:#1E8C8C; --c6:#C0457A; --c7:#5F8A2B;
 }
-@media (prefers-color-scheme:dark){:root{
+:root[data-theme=dark]{
+  color-scheme:dark;
   --paper:#141A18; --surface:#1C2421; --ink:#E4ECE8; --muted:#93A39C;
   --line:#2C3833; --line-strong:#43524C;
   --pine:#6FBFA4; --pine-soft:#22342E; --on-pine:#10201B;
@@ -16,7 +18,7 @@
   --p-high:#E07A63; --p-med:#F0BC57; --p-low:#7D8D87;
   --dot:rgba(228,236,232,.06);
   --c0:#6FBFA4; --c1:#6FA8E0; --c2:#EE8A6C; --c3:#B08BDB; --c4:#F0BC57; --c5:#5CC7C7; --c6:#EB83AE; --c7:#A3C766;
-}}
+}
 
 /* Màu các mức của lịch tiến độ (đậm dần theo % hoàn thành) */
 :root{--hm0:var(--line);--hm1:color-mix(in srgb,var(--pine) 28%,var(--surface));--hm2:color-mix(in srgb,var(--pine) 52%,var(--surface));--hm3:color-mix(in srgb,var(--pine) 76%,var(--surface));--hm4:var(--pine)}

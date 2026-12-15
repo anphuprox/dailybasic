@@ -4,7 +4,7 @@
 // Khi gộp hai bản, mục nào sửa sau thì thắng; mục bị xoá vẫn giữ dấu thời gian để xoá ở máy khác.
 
 const KEY = 'dailybasic.v1';
-const empty = () => ({ goals: [], tasks: [], notes: {}, habits: [], habitLog: {}, meta: {} });
+const empty = () => ({ goals: [], tasks: [], notes: {}, habits: [], habitLog: {}, focusLog: {}, prefs: {}, meta: {} });
 
 function load() {
   try {
@@ -34,12 +34,13 @@ export function replaceAll(data) {
   Object.assign(state, {
     goals: data.goals, tasks: data.tasks, notes: data.notes || {},
     habits: data.habits || [], habitLog: data.habitLog || {},
+    focusLog: data.focusLog || {}, prefs: data.prefs || {},
   });
   save();
 }
 
 /* ---------- Theo dõi thay đổi & gộp dữ liệu ---------- */
-const COLS = ['goals', 'tasks', 'habits', 'habitLog', 'notes'];
+const COLS = ['goals', 'tasks', 'habits', 'habitLog', 'notes', 'focusLog', 'prefs'];
 const isArr = c => c === 'goals' || c === 'tasks' || c === 'habits';
 const toMap = (c, v) => isArr(c) ? Object.fromEntries((v || []).map(x => [x.id, x])) : { ...(v || {}) };
 

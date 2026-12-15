@@ -9,6 +9,7 @@ import { PRIORITY, tp } from '../domain/tasks.js';
 import { LEVEL, goalById, goalsOf, progress, avgProgress, periodRange, linkedHabits, parentOptionsFor } from '../domain/goals.js';
 import { WD_ORDER, habitActive, habitDone, hp, hcount, streak, daysLabel, habitRate } from '../domain/habits.js';
 import { levelOf } from '../domain/stats.js';
+import { taskSessions } from '../domain/focus.js';
 import { bar, segBar, counter, legend, hmGrid, habitCell } from './components.js';
 
 const unitText = o => `${o.target}${o.unit ? ' ' + esc(o.unit) : ''}`;
@@ -82,14 +83,15 @@ export function noteSection(key, label, placeholder) {
 /* ---------- Việc ---------- */
 
 export function taskItem(t) {
-  const g = t.goalId && goalById(t.goalId);
+  const g = t.goalId && goalById(t.goalId), n = taskSessions(t.id);
   return `<li class="${t.done ? 'done' : ''}" style="${cvar(t)}">
     <input type="checkbox" class="check" data-action="toggle-task" data-id="${t.id}" ${t.done ? 'checked' : ''} aria-label="Hoàn thành">
     <div class="body"><div class="title">${esc(t.title)}</div>
-      <div class="meta"><span class="prio ${t.priority}">${PRIORITY[t.priority]}</span>${g ? `<span class="tag">${esc(g.title)}</span>` : ''}</div>
+      <div class="meta"><span class="prio ${t.priority}">${PRIORITY[t.priority]}</span>${g ? `<span class="tag">${esc(g.title)}</span>` : ''}${n ? `<span>${n} phiên tập trung</span>` : ''}</div>
       ${t.target ? counter(t.count || 0, t.target, t.unit, `data-action="count-task" data-id="${t.id}"`)
                  : segBar(tp(t), `data-action="set-progress" data-id="${t.id}"`)}</div>
     <div class="actions">
+      <button class="icon" data-action="focus-task" data-id="${t.id}" aria-label="Tập trung vào việc này" title="Tập trung vào việc này">▶</button>
       <button class="icon" data-action="edit-task" data-id="${t.id}" aria-label="Sửa">✎</button>
       <button class="icon" data-action="del-task" data-id="${t.id}" aria-label="Xoá">✕</button>
     </div>

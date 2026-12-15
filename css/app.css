@@ -22,7 +22,7 @@ header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1
 .tabs button.active{color:var(--ink);font-weight:600;border-bottom-color:var(--pine)}
 .tools{display:flex;gap:6px}
 
-main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 110px}
 
 /* ---------- Nút & ô nhập ---------- */
 .btn{border:1px solid var(--line-strong);background:var(--surface);padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:500;font-size:14px;line-height:1.3}
@@ -208,7 +208,7 @@ dialog h2{margin:0 0 2px}
 .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .err{color:var(--brick);margin:0;font-size:14px}
 .err:empty{display:none}
-input[type=date]{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;font-size:15px;color-scheme:light dark}
+input[type=date]{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;font-size:15px}
 input[type=date]:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px var(--pine-soft)}
 .seg.disabled .seg-bar button{cursor:not-allowed;pointer-events:none}
 .cell.lv1,.cell.lv2,.cell.lv3,.cell.lv4{border-color:transparent}
@@ -255,7 +255,7 @@ input[type=date]:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3p
 .day .pc{font-size:15px;font-weight:700;margin-top:2px}
 
 @media (max-width:600px){
-  main{padding:20px 14px 48px}
+  main{padding:20px 14px 110px}
   .bar{padding:0 14px;gap:10px}
   .tabs button{padding:12px 8px 10px}
   .sheet{padding:18px 16px}
@@ -277,3 +277,37 @@ input[type=email]:focus,input[type=password]:focus{outline:none;border-color:var
 @media (max-width:600px){.sync span{display:none}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Thanh Pomodoro & Nhạc ở góc dưới */
+.dock{position:fixed;right:20px;bottom:18px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock-bar{display:flex;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(20,30,27,.14)}
+.dock-btn{border:0;background:none;padding:11px 16px;cursor:pointer;font-size:14px;font-weight:500;line-height:1.3}
+.dock-btn + .dock-btn{border-left:1px solid var(--line)}
+.dock-btn:hover,.dock-btn[aria-expanded=true]{background:var(--pine-soft)}
+.dock-btn:focus-visible{outline-offset:-3px}
+.dock-btn b{color:var(--phase);font-variant-numeric:tabular-nums}
+.dock{--phase:var(--brick)}
+.dock[data-phase=short],.dock[data-phase=long]{--phase:var(--pine)}
+.panel{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 150px);overflow-y:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:18px 20px;box-shadow:0 8px 28px rgba(20,30,27,.18)}
+.panel:not(.open){display:none}
+.panel .field input,.panel .field select{min-width:0}
+.pomo-head{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.pomo-head b{color:var(--phase)}
+.pomo-head span{font-size:13.5px;color:var(--muted)}
+.pomo-time{font-size:68px;font-weight:800;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#pomoBar{background:var(--phase);transition:none}
+.pomo-msg{margin:10px 0 0;font-size:14px}
+.pomo-msg:empty{display:none}
+.pomo-btns{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.panel summary{cursor:pointer;font-size:14px;font-weight:500;margin-top:4px}
+.pomo-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:end}
+.pomo-auto{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+.pomo-auto .check{margin:0}
+input[type=number]{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:7px 12px;font-size:15px}
+input[type=number]:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px var(--pine-soft)}
+.music-form{display:grid;gap:10px;justify-items:start}
+.music-form .field{width:100%}
+#musicErr{margin-top:10px}
+#musicPlayer iframe{display:block;width:100%;border:0;border-radius:10px;margin-top:14px;color-scheme:normal}
+@media (max-width:600px){.dock{right:14px;bottom:12px}}
+

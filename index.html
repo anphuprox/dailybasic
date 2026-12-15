@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
+<script src="js/theme.js"></script>
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -23,12 +24,50 @@
     </nav>
     <div class="tools">
       <button class="btn ghost sync" id="syncBtn"><i></i><span>Đồng bộ</span></button>
+      <button class="btn ghost" id="themeBtn"></button>
       <button class="btn ghost" id="exportBtn" title="Tải toàn bộ dữ liệu về máy dưới dạng file JSON">Sao lưu</button>
       <label class="btn ghost" title="Khôi phục dữ liệu từ file sao lưu">Khôi phục<input type="file" id="importFile" accept="application/json" hidden></label>
     </div>
   </div>
 </header>
 <main id="app"></main>
+<div class="dock" id="dock">
+  <section class="panel" id="pomoPanel" aria-label="Pomodoro">
+    <div class="pomo-head"><b id="pomoPhase"></b><span id="pomoRound"></span></div>
+    <div class="pomo-time" id="pomoTime" role="timer"></div>
+    <div class="progress"><span id="pomoBar"></span></div>
+    <p class="pomo-msg" id="pomoMsg" role="status"></p>
+    <div class="pomo-btns">
+      <button class="btn primary" id="pomoToggle">Bắt đầu</button>
+      <button class="btn" id="pomoReset">Đặt lại</button>
+      <button class="btn" id="pomoSkip">Sang giờ nghỉ</button>
+    </div>
+    <label class="field"><span>Đang làm việc</span><select id="pomoTask"></select></label>
+    <p class="hint" id="pomoToday"></p>
+    <details>
+      <summary>Cài đặt thời gian</summary>
+      <form class="pomo-settings" id="pomoSettings">
+        <label class="field"><span>Tập trung (phút)</span><input type="number" name="focus" min="1" max="180"></label>
+        <label class="field"><span>Nghỉ ngắn (phút)</span><input type="number" name="short" min="1" max="60"></label>
+        <label class="field"><span>Nghỉ dài (phút)</span><input type="number" name="long" min="1" max="120"></label>
+        <label class="field"><span>Nghỉ dài sau (phiên)</span><input type="number" name="every" min="1" max="12"></label>
+        <label class="pomo-auto"><input type="checkbox" class="check sq" name="auto"> Tự chạy phiên tiếp theo</label>
+      </form>
+    </details>
+  </section>
+  <section class="panel" id="musicPanel" aria-label="Nhạc">
+    <form id="musicForm" class="music-form">
+      <label class="field"><span>Link playlist YouTube, Spotify hoặc SoundCloud</span><input type="text" name="url" inputmode="url" autocomplete="off" placeholder="Dán link vào đây"></label>
+      <button class="btn primary">Mở playlist</button>
+    </form>
+    <p class="err" id="musicErr" role="alert"></p>
+    <div id="musicPlayer"></div>
+  </section>
+  <div class="dock-bar">
+    <button class="dock-btn" data-panel="pomoPanel" aria-controls="pomoPanel" aria-expanded="false"><b id="pomoDockTime"></b> <span id="pomoDockPhase">Pomodoro</span></button>
+    <button class="dock-btn" data-panel="musicPanel" aria-controls="musicPanel" aria-expanded="false">♪ Nhạc</button>
+  </div>
+</div>
 <dialog id="editDlg"></dialog>
 <dialog id="syncDlg"></dialog>
 <noscript><p style="padding:20px">DailyBasic cần bật JavaScript để chạy.</p></noscript>

@@ -10,6 +10,7 @@ import { goalById, deleteGoal } from '../domain/goals.js';
 import { habitById, hp, hcount, habitDone, setHabit, setHabitCount } from '../domain/habits.js';
 import { render } from './views.js';
 import { openEditor } from './editor.js';
+import { focusTask } from './pomodoro.js';
 
 const app = document.getElementById('app');
 const taskById = id => state.tasks.find(t => t.id === id);
@@ -99,6 +100,7 @@ function handleAction(a, el, e) {
       t.progress = v; t.done = v === 100;
       return true;
     }
+    case 'focus-task': focusTask(id); return null;
     case 'edit-task': openEditor('task', id); return null;
     case 'del-task': state.tasks = state.tasks.filter(t => t.id !== id); return true;
     case 'carry': {
