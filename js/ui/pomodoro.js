@@ -67,6 +67,12 @@ function reset() {
   $('pomoMsg').textContent = '';
   store(); draw();
 }
+// Bỏ cả chu kỳ, quay về phiên tập trung đầu tiên. Không đụng tới các phiên đã ghi trong focusLog.
+function restart() {
+  P = fresh('focus', 0, P.taskId);
+  $('pomoMsg').textContent = '';
+  store(); draw();
+}
 function next() {
   const wasFocus = P.phase === 'focus';
   const round = P.round + (wasFocus ? 1 : 0);
@@ -120,6 +126,7 @@ function draw() {
   $('pomoRound').textContent = P.phase === 'focus'
     ? `Phiên ${P.round % p.every + 1}/${p.every}` : `Đã xong ${(P.round - 1) % p.every + 1}/${p.every} phiên`;
   $('pomoToggle').textContent = P.running ? 'Tạm dừng' : started ? 'Tiếp tục' : 'Bắt đầu';
+  $('pomoRestart').disabled = P.phase === 'focus' && P.round === 0 && !P.running && !started;
   $('pomoSkip').textContent = P.phase === 'focus' ? 'Sang giờ nghỉ' : 'Bỏ qua nghỉ';
   $('pomoToday').textContent = today.n
     ? `Hôm nay: ${today.n} phiên, ${today.mins} phút tập trung` : 'Hôm nay chưa có phiên tập trung nào.';
@@ -164,6 +171,7 @@ function tick() {
 export function bindPomodoro() {
   $('pomoToggle').addEventListener('click', () => { if (P.running) pause(); else { unlockAlerts(); start(); } });
   $('pomoReset').addEventListener('click', reset);
+  $('pomoRestart').addEventListener('click', restart);
   $('pomoSkip').addEventListener('click', () => { next(); $('pomoMsg').textContent = ''; store(); draw(); });
   $('pomoTask').addEventListener('change', e => { P.taskId = e.target.value || null; store(); });
   $('pomoSettings').addEventListener('change', onSettings);

@@ -315,6 +315,7 @@ input[type=email]:focus,input[type=password]:focus{outline:none;border-color:var
 .pomo-msg{margin:10px 0 0;font-size:14px}
 .pomo-msg:empty{display:none}
 .pomo-btns{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.pomo-btns .btn:disabled{opacity:.5;cursor:default}
 .panel summary{cursor:pointer;font-size:14px;font-weight:500;margin-top:4px}
 .pomo-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:end}
 .pomo-auto{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
